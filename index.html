@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IsoTag | Workforce Intelligence</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: 15px system-ui, sans-serif;
+    background: #f5f6f0;
+    color: #171a17;
+}
+
+header {
+    background: #171a17;
+    color: #bef264;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header span {
+    color: white;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 28px 20px;
+}
+
+button, select, input {
+    font: inherit;
+    padding: 13px;
+    border: 1px solid #d5d8cc;
+    border-radius: 12px;
+}
+
+button {
+    background: #bef264;
+    color: #171a17;
+    cursor: pointer;
+    border: 0;
+    font-weight: 700;
+}
+
+button:hover {
+    filter: brightness(.94);
+}
+
+button:focus-visible, a:focus-visible, select:focus-visible {
+    outline: 3px solid #806500;
+    outline-offset: 3px;
+}
+
+button.secondary {
+    background: white;
+    border: 1px solid #d5d8cc;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e0e3d8;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.grid .panel:nth-child(2) {
+    background: #bef264;
+    border-color: #bef264;
+}
+
+.grid .panel:nth-child(3) {
+    background: #facc15;
+    border-color: #facc15;
+}
+
+.metric {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 8px 0;
+}
+
+small {
+    color: #51594b;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+td, th {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e7e9df;
+    white-space: nowrap;
+}
+
+th {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #51594b;
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    letter-spacing: -1.5px;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.scroll {
+    overflow: auto;
+}
+
+label {
+    display: block;
+    margin: 12px 0 5px;
+    font-weight: 600;
+}
+
+select {
+    width: 100%;
+    background: white;
+}
+
+#coach {
+    max-width: 480px;
+    margin: auto;
+}
+
+#coach .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+#coach .actions button {
+    padding: 18px;
+}
+
+#coach .actions button:nth-child(2) {
+    background: #facc15;
+}
+
+#coach .actions button:nth-child(3) {
+    background: #171a17;
+    color: white;
+}
+
+#session {
+    background: #f5f6f0;
+    border-radius: 12px;
+    padding: 15px;
+    font-weight: 700;
+}
+
+.bar {
+    height: 16px;
+    background: #e4e8da;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: #86b82e;
+    transition: width .4s;
+}
+
+a {
+    color: #405b12;
+    overflow-wrap: anywhere;
+}
+
+#date {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.pill {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 6px 10px;
+    background: #edf0e6;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pill.due {
+    background: #facc15;
+}
+
+.pill.active {
+    background: #bef264;
+}
+
+.hero {
+    background: #171a17;
+    color: white;
+    border-radius: 20px;
+    padding: 22px;
+    margin: 20px 0;
+}
+
+.hero strong {
+    color: #bef264;
+}
+
+.hero p {
+    margin: 6px 0;
+    color: #e4e8da;
+}
+
+.nav button[aria-pressed="true"] {
+    background: #171a17;
+    color: #bef264;
+}
+
+@media(max-width: 550px) {
+    header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .metric {
+        font-size: 34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong style="font-size:28px">◉ isotag.</strong>
+    <span>WORKFORCE INTELLIGENCE · Demo workspace</span>
+</header>
+
+<main>
+
+<div class="actions nav">
+    <button id="navadmin"
+        aria-pressed="true"
+        onclick="view('admin')">
+        Management dashboard
+    </button>
+
+    <button id="navcoach"
+        aria-pressed="false"
+        class="secondary"
+        onclick="view('coach')">
+        Coach portal
+    </button>
+</div>
+
+<section id="admin">
+
+    <h1>Attendance overview.</h1>
+    <small id="date"></small>
+
+    <div class="hero">
+        <strong>ISOPULSE / TODAY</strong>
+        <p>Know who is on duty, where they are assigned
+        and which sessions need attention.</p>
+    </div>
+
+    <div class="grid" id="metrics"></div>
+
+    <div class="panel">
+        <h2>Attendance coverage</h2>
+        <div class="bar">
+            <i id="coverage"></i>
+        </div>
+        <p id="coverageText"></p>
+    </div>
+
+    <div class="panel">
+        <h2>Live attendance register</h2>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Coach</th>
+                        <th>Ground</th>
+                        <th>Clock in</th>
+                        <th>Last check-in</th>
+                        <th>Clock out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Management tools</h2>
+
+        <div class="actions">
+            <button onclick="exportCSV()">
+                Export attendance CSV
+            </button>
+
+            <button class="secondary" onclick="resetDemo()">
+                Reset demo records
+            </button>
+        </div>
+
+        <p>
+            <small>
+                NFC checkpoint link:
+                <a id="taglink"></a>
+            </small>
+        </p>
+    </div>
+
+</section>
+
+<section id="coach" hidden>
+
+    <h1>IsoTap.</h1>
+    <p>Your attendance, simplified.</p>
+
+    <div class="panel">
+
+        <label for="person">Coach</label>
+        <select id="person" onchange="render()"></select>
+
+        <label for="ground">Checkpoint</label>
+        <select id="ground">
+            <option>GROUND-001</option>
+            <option>GROUND-002</option>
+        </select>
+
+        <p id="session"></p>
+
+        <div class="actions">
+
+            <button id="inbtn" onclick="record('in')">
+                Clock in
+            </button>
+
+            <button id="checkbtn" onclick="record('check')">
+                IsoCheck — Check-in
+            </button>
+
+            <button id="outbtn" onclick="record('out')">
+                Clock out
+            </button>
+
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <small>
+            Demo check-ins can be recorded immediately.
+            Production will enforce the two-hour schedule.
+        </small>
+
+    </div>
+
+</section>
+
+<footer style="text-align:center;padding:25px;color:#51594b">
+    <strong>isotag.</strong>
+    <p>Tap. Track. Trust.</p>
+</footer>
+
+</main>
+
+<script>
+
+const key = 'isotag-demo-v1';
+
+const names = [
+    'Coach 001',
+    'Coach 002',
+    'Coach 003',
+    'Coach 004'
+];
+
+const seed = () => [
+    {
+        name: names[0],
+        ground: 'GROUND-001',
+        start: Date.now() - 7200000,
+        check: Date.now() - 60000,
+        end: null
+    },
+    {
+        name: names[1],
+        ground: 'GROUND-002',
+        start: Date.now() - 10800000,
+        check: null,
+        end: null
+    },
+    {
+        name: names[2],
+        ground: 'GROUND-001',
+        start: Date.now() - 21600000,
+        check: Date.now() - 14400000,
+        end: Date.now() - 3600000
+    }
+];
+
+let data;
+
+try {
+    data = JSON.parse(localStorage.getItem(key)) || seed();
+} catch {
+    data = seed();
+}
+
+const $ = id => document.getElementById(id);
+
+function save() {
+    localStorage.setItem(key, JSON.stringify(data));
+    render();
+}
+
+const time = t => t
+    ? new Date(t).toLocaleTimeString('en-ZA', {
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+    : '—';
+
+function status(r) {
+
+    if (!r) return 'Not clocked in';
+
+    if (r.end) return 'Completed';
+
+    if (Date.now() - (r.check || r.start) >= 7200000) {
+        return 'Check-in due';
+    }
+
+    return 'On duty';
+}
+
+function render() {
+
+    const active = data.filter(r => !r.end).length;
+
+    const due = data.filter(
+        r => status(r) === 'Check-in due'
+    ).length;
+
+    $('date').textContent =
+        new Date().toLocaleDateString('en-ZA', {
+            dateStyle: 'full'
+        });
+
+    $('metrics').innerHTML = [
+        ['Registered coaches', names.length],
+        ['On duty', active],
+        ['Check-ins due', due],
+        ['Completed', data.filter(r => r.end).length]
+    ].map(([a, b]) => `
+        <div class="panel">
+            <small>${a}</small>
+            <div class="metric">${b}</div>
+        </div>
+    `).join('');
+
+    const recorded = new Set(
+        data.map(r => r.name)
+    ).size;
+
+    $('coverage').style.width =
+        100 * recorded / names.length + '%';
+
+    $('coverageText').textContent =
+        recorded + ' of ' + names.length +
+        ' coaches recorded';
+
+    $('rows').innerHTML = names.map(n => {
+
+        let r = data.filter(x => x.name === n).at(-1);
+
+        let currentStatus = status(r);
+
+        let pillClass =
+            currentStatus === 'On duty'
+                ? 'active'
+                : currentStatus === 'Check-in due'
+                ? 'due'
+                : '';
+
+        return `
+            <tr>
+                <td>${n}</td>
+                <td>${r?.ground || '—'}</td>
+                <td>${time(r?.start)}</td>
+                <td>${time(r?.check)}</td>
+                <td>${time(r?.end)}</td>
+                <td>
+                    <span class="pill ${pillClass}">
+                        ${currentStatus}
+                    </span>
+                </td>
+            </tr>
+        `;
+
+    }).join('');
+
+    $('session').textContent = status(
+        data.filter(
+            r => r.name === $('person').value
+        ).at(-1)
+    );
+
+    const activeSession = data.some(
+        r => r.name === $('person').value && !r.end
+    );
+
+    $('inbtn').disabled = activeSession;
+    $('checkbtn').disabled = !activeSession;
+    $('outbtn').disabled = !activeSession;
+}
+
+function view(v) {
+
+    $('navadmin').setAttribute(
+        'aria-pressed', v === 'admin'
+    );
+
+    $('navcoach').setAttribute(
+        'aria-pressed', v === 'coach'
+    );
+
+    $('admin').hidden = v !== 'admin';
+    $('coach').hidden = v !== 'coach';
+
+    render();
+}
+
+function record(action) {
+
+    let n = $('person').value;
+    let g = $('ground').value;
+
+    let r = data.find(
+        x => x.name === n && !x.end
+    );
+
+    let msg = '';
+
+    if (action === 'in') {
+
+        if (r) {
+
+            msg = 'An active session already exists.';
+
+        } else {
+
+            data.push({
+                name: n,
+                ground: g,
+                start: Date.now(),
+                check: null,
+                end: null
+            });
+
+            msg = 'Clock-in recorded successfully.';
+        }
+
+    } else if (!r) {
+
+        msg = 'Clock in first.';
+
+    } else if (r.ground !== g) {
+
+        msg = 'Use the original checkpoint.';
+
+    } else if (action === 'check') {
+
+        r.check = Date.now();
+        msg = 'Check-in recorded successfully.';
+
+    } else {
+
+        r.end = Date.now();
+        msg = 'Clock-out recorded successfully.';
+    }
+
+    save();
+
+    $('message').textContent = msg;
+}
+
+function resetDemo() {
+
+    if (confirm('Reset all demonstration records?')) {
+        data = seed();
+        save();
+    }
+}
+
+function exportCSV() {
+
+    let csv =
+        'Coach,Ground,Clock in,Check in,Clock out\n'
+        + data.map(r => [
+            r.name,
+            r.ground,
+            ...[r.start, r.check, r.end].map(
+                t => t ? new Date(t).toISOString() : ''
+            )
+        ].join(',')).join('\n');
+
+    let a = document.createElement('a');
+
+    a.href = URL.createObjectURL(
+        new Blob([csv], {type: 'text/csv'})
+    );
+
+    a.download = 'isotag-attendance.csv';
+
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+}
+
+$('person').innerHTML = names.map(
+    n => `<option>${n}</option>`
+).join('');
+
+$('person').value = names[3];
+
+let params = new URLSearchParams(location.search);
+
+let g = params.get('ground');
+
+if (['GROUND-001', 'GROUND-002'].includes(g)) {
+
+    $('ground').value = g;
+    $('ground').disabled = true;
+
+    view('coach');
+}
+
+let url = new URL(location.href);
+
+url.search = '?ground=GROUND-001';
+
+$('taglink').href = url.href;
+$('taglink').textContent = url.href;
+
+window.addEventListener('storage', () => {
+
+    data = JSON.parse(
+        localStorage.getItem(key)
+    ) || seed();
+
+    render();
+});
+
+save();
+
+setInterval(render, 30000);
+
+</script>
+
+</body>
+</html>
