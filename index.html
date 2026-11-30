@@ -6,272 +6,210 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IsoTag | Workforce Intelligence</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<style>
+:root {
+    --lime: #bef264;
+    --yellow: #facc15;
+    --dark: #171a17;
+    --light: #f5f6f0;
+    --muted: #687064;
+}
+* { box-sizing: border-box; }
 body {
     margin: 0;
     font: 15px system-ui, sans-serif;
-    background: #f5f6f0;
-    color: #171a17;
+    background: var(--light);
+    color: var(--dark);
 }
-
+[hidden] { display: none !important; }
 header {
-    background: #171a17;
-    color: #bef264;
-    padding: 22px 5%;
+    background: var(--dark);
+    color: var(--lime);
+    padding: 20px 5%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 15px;
 }
-
-header span {
+.logo {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -2px;
+}
+.subtitle {
+    font-size: 10px;
     color: white;
-    font-size: 12px;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
 }
-
 main {
-    max-width: 1180px;
+    max-width: 1250px;
     margin: auto;
-    padding: 28px 20px;
+    padding: 25px;
 }
-
-button, select, input {
+h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+}
+h2 { font-size: 20px; }
+small, .muted { color: var(--muted); }
+button, input, select {
     font: inherit;
-    padding: 13px;
-    border: 1px solid #d5d8cc;
     border-radius: 12px;
+    padding: 14px;
 }
-
 button {
-    background: #bef264;
-    color: #171a17;
-    cursor: pointer;
     border: 0;
-    font-weight: 700;
+    background: var(--lime);
+    color: var(--dark);
+    font-weight: 750;
+    cursor: pointer;
 }
-
-button:hover {
-    filter: brightness(.94);
-}
-
-button:focus-visible, a:focus-visible, select:focus-visible {
-    outline: 3px solid #806500;
-    outline-offset: 3px;
-}
-
-button.secondary {
-    background: white;
-    border: 1px solid #d5d8cc;
-}
-
+button:hover { filter: brightness(.95); }
 button:disabled {
     opacity: .45;
     cursor: not-allowed;
 }
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
+button.secondary {
+    background: white;
+    border: 1px solid #dce0d5;
 }
-
+button.dark {
+    background: var(--dark);
+    color: white;
+}
+button.yellow { background: var(--yellow); }
+input, select {
+    width: 100%;
+    border: 1px solid #dce0d5;
+    background: white;
+    margin-bottom: 15px;
+}
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
 .panel {
     background: white;
-    border: 1px solid #e0e3d8;
-    border-radius: 20px;
-    padding: 22px;
-    margin-bottom: 18px;
+    padding: 24px;
+    border-radius: 22px;
+    border: 1px solid #e2e5dc;
+    margin-bottom: 20px;
 }
-
-.grid .panel:nth-child(2) {
-    background: #bef264;
-    border-color: #bef264;
+.hero {
+    background: var(--dark);
+    color: white;
+    padding: 30px;
+    border-radius: 24px;
+    margin: 22px 0;
 }
-
-.grid .panel:nth-child(3) {
-    background: #facc15;
-    border-color: #facc15;
+.hero strong { color: var(--lime); }
+.hero p { color: #d6dccf; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
 }
-
 .metric {
     font-size: 42px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: -2px;
-    margin: 8px 0;
+    margin: 10px 0;
 }
-
-small {
-    color: #51594b;
+.grid .panel:nth-child(2) {
+    background: var(--lime);
 }
-
+.grid .panel:nth-child(3) {
+    background: var(--yellow);
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.scroll { overflow: auto; }
 table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
 }
-
 td, th {
-    padding: 14px 12px;
+    padding: 15px 12px;
     border-bottom: 1px solid #e7e9df;
     white-space: nowrap;
 }
-
 th {
-    font-size: 12px;
+    color: var(--muted);
+    font-size: 11px;
     text-transform: uppercase;
-    color: #51594b;
 }
-
-h1 {
-    font-size: clamp(28px, 5vw, 44px);
-    letter-spacing: -1.5px;
-    margin-bottom: 8px;
+.pill {
+    display: inline-block;
+    padding: 7px 12px;
+    background: #edf0e6;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
 }
-
-h2 {
-    font-size: 19px;
-    margin-top: 0;
+.pill.active { background: var(--lime); }
+.pill.due { background: var(--yellow); }
+.bar {
+    height: 16px;
+    background: #e3e8d9;
+    border-radius: 20px;
+    overflow: hidden;
 }
-
-.actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+.bar div {
+    height: 100%;
+    background: #83b72d;
+    transition: width .3s;
 }
-
-.scroll {
-    overflow: auto;
-}
-
-label {
-    display: block;
-    margin: 12px 0 5px;
-    font-weight: 600;
-}
-
-select {
-    width: 100%;
-    background: white;
-}
-
-#coach {
+#login, #coach {
     max-width: 480px;
-    margin: auto;
+    margin: 25px auto;
 }
-
+#login button, #coach .actions button {
+    width: 100%;
+}
 #coach .actions {
     display: grid;
     grid-template-columns: 1fr;
 }
-
 #coach .actions button {
-    padding: 18px;
+    padding: 20px;
 }
-
-#coach .actions button:nth-child(2) {
-    background: #facc15;
+#clock {
+    font-size: 42px;
+    font-weight: 850;
+    letter-spacing: -2px;
 }
-
-#coach .actions button:nth-child(3) {
-    background: #171a17;
-    color: white;
+.statusbox {
+    background: var(--light);
+    padding: 20px;
+    border-radius: 15px;
+    margin: 15px 0;
 }
-
-#session {
-    background: #f5f6f0;
-    border-radius: 12px;
-    padding: 15px;
-    font-weight: 700;
+#message {
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
-
-.bar {
-    height: 16px;
-    background: #e4e8da;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.bar i {
-    display: block;
-    height: 100%;
-    background: #86b82e;
-    transition: width .4s;
-}
-
 a {
     color: #405b12;
     overflow-wrap: anywhere;
 }
-
-#date {
-    display: block;
-    margin-bottom: 20px;
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
 }
-
-.pill {
-    display: inline-block;
-    border-radius: 20px;
-    padding: 6px 10px;
-    background: #edf0e6;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.pill.due {
-    background: #facc15;
-}
-
-.pill.active {
-    background: #bef264;
-}
-
-.hero {
-    background: #171a17;
-    color: white;
-    border-radius: 20px;
-    padding: 22px;
-    margin: 20px 0;
-}
-
-.hero strong {
-    color: #bef264;
-}
-
-.hero p {
-    margin: 6px 0;
-    color: #e4e8da;
-}
-
-.nav button[aria-pressed="true"] {
-    background: #171a17;
-    color: #bef264;
-}
-
-@media(max-width: 550px) {
-    header {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    main {
-        padding: 16px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .metric {
-        font-size: 34px;
-    }
+@media(max-width: 700px) {
+    main { padding: 16px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .panel { padding: 17px; }
+    .metric { font-size: 34px; }
 }
 </style>
 </head>
@@ -279,44 +217,64 @@ a {
 <body>
 
 <header>
-    <strong style="font-size:28px">◉ isotag.</strong>
-    <span>WORKFORCE INTELLIGENCE · Demo workspace</span>
+    <div>
+        <div class="logo">◉ isotag.</div>
+        <div class="subtitle">WORKFORCE INTELLIGENCE</div>
+    </div>
+    <div>
+        <small style="color:white">Demo workspace</small>
+        <button id="logout" onclick="logout()" hidden>
+            Sign out
+        </button>
+    </div>
 </header>
 
 <main>
 
-<div class="actions nav">
-    <button id="navadmin"
-        aria-pressed="true"
-        onclick="view('admin')">
-        Management dashboard
-    </button>
+<section id="login">
+    <h1>Welcome to IsoTag.</h1>
+    <p class="muted">Tap. Track. Trust.</p>
 
-    <button id="navcoach"
-        aria-pressed="false"
-        class="secondary"
-        onclick="view('coach')">
-        Coach portal
-    </button>
-</div>
+    <div class="panel">
+        <h2>Sign in to your workspace</h2>
 
-<section id="admin">
+        <form id="loginForm">
+            <label for="email">Email address</label>
+            <input id="email" type="email"
+                autocomplete="username" required>
 
-    <h1>Attendance overview.</h1>
-    <small id="date"></small>
+            <label for="password">Password</label>
+            <input id="password" type="password"
+                autocomplete="current-password" required>
+
+            <button id="loginButton" type="submit">
+                Sign in
+            </button>
+        </form>
+    </div>
+</section>
+
+<section id="admin" hidden>
+
+    <h1>Workforce overview.</h1>
+    <p id="adminName" class="muted"></p>
 
     <div class="hero">
-        <strong>ISOPULSE / TODAY</strong>
-        <p>Know who is on duty, where they are assigned
-        and which sessions need attention.</p>
+        <strong>ISOPULSE / OPERATIONS</strong>
+        <h2>Know your workforce.</h2>
+        <p>Attendance, accountability and operational
+        visibility in one workspace.</p>
+        <small id="sync" style="color:#bef264">
+            Connecting...
+        </small>
     </div>
 
     <div class="grid" id="metrics"></div>
 
     <div class="panel">
-        <h2>Attendance coverage</h2>
+        <h2>Attendance coverage today</h2>
         <div class="bar">
-            <i id="coverage"></i>
+            <div id="coverage"></div>
         </div>
         <p id="coverageText"></p>
     </div>
@@ -331,8 +289,9 @@ a {
                         <th>Coach</th>
                         <th>Ground</th>
                         <th>Clock in</th>
-                        <th>Last check-in</th>
+                        <th>Check-in</th>
                         <th>Clock out</th>
+                        <th>Hours</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -342,24 +301,24 @@ a {
     </div>
 
     <div class="panel">
-        <h2>Management tools</h2>
+        <h2>IsoReports</h2>
+        <p>Export recorded attendance sessions.</p>
 
         <div class="actions">
             <button onclick="exportCSV()">
                 Export attendance CSV
             </button>
-
-            <button class="secondary" onclick="resetDemo()">
-                Reset demo records
+            <button class="secondary"
+                onclick="refresh()">
+                Refresh dashboard
             </button>
         </div>
+    </div>
 
-        <p>
-            <small>
-                NFC checkpoint link:
-                <a id="taglink"></a>
-            </small>
-        </p>
+    <div class="panel">
+        <h2>IsoSites — NFC checkpoints</h2>
+        <p>Program these links onto your NFC tags.</p>
+        <div id="taglinks"></div>
     </div>
 
 </section>
@@ -367,49 +326,52 @@ a {
 <section id="coach" hidden>
 
     <h1>IsoTap.</h1>
-    <p>Your attendance, simplified.</p>
+    <p id="coachName" class="muted"></p>
 
     <div class="panel">
 
-        <label for="person">Coach</label>
-        <select id="person" onchange="render()"></select>
+        <small>SOUTH AFRICAN STANDARD TIME</small>
+        <div id="clock"></div>
 
-        <label for="ground">Checkpoint</label>
-        <select id="ground">
-            <option>GROUND-001</option>
-            <option>GROUND-002</option>
-        </select>
+        <label for="ground">Attendance checkpoint</label>
+        <select id="ground"></select>
 
-        <p id="session"></p>
+        <div class="statusbox">
+            <small>Current session</small>
+            <h2 id="sessionStatus">Loading...</h2>
+            <p id="sessionDetails"></p>
+        </div>
 
         <div class="actions">
 
-            <button id="inbtn" onclick="record('in')">
+            <button id="inbtn"
+                onclick="record('clock_in')">
                 Clock in
             </button>
 
-            <button id="checkbtn" onclick="record('check')">
-                IsoCheck — Check-in
+            <button id="checkbtn" class="yellow"
+                onclick="record('check_in')">
+                IsoCheck — Confirm attendance
             </button>
 
-            <button id="outbtn" onclick="record('out')">
+            <button id="outbtn" class="dark"
+                onclick="record('clock_out')">
                 Clock out
             </button>
 
         </div>
+    </div>
 
-        <p id="message" role="status"></p>
-
-        <small>
-            Demo check-ins can be recorded immediately.
-            Production will enforce the two-hour schedule.
-        </small>
-
+    <div class="panel">
+        <h2>My attendance history</h2>
+        <div id="history"></div>
     </div>
 
 </section>
 
-<footer style="text-align:center;padding:25px;color:#51594b">
+<p id="message" role="status" aria-live="polite"></p>
+
+<footer>
     <strong>isotag.</strong>
     <p>Tap. Track. Trust.</p>
 </footer>
@@ -418,295 +380,586 @@ a {
 
 <script>
 
-const key = 'isotag-demo-v1';
+const SUPABASE_URL =
+    'https://bwatgvhfidnuqyzzzafz.supabase.co';
 
-const names = [
-    'Coach 001',
-    'Coach 002',
-    'Coach 003',
-    'Coach 004'
-];
+const SUPABASE_KEY =
+    'sb_publishable_lSb93S5LhXBsXuiLey49OQ_05aHwqni';
 
-const seed = () => [
-    {
-        name: names[0],
-        ground: 'GROUND-001',
-        start: Date.now() - 7200000,
-        check: Date.now() - 60000,
-        end: null
-    },
-    {
-        name: names[1],
-        ground: 'GROUND-002',
-        start: Date.now() - 10800000,
-        check: null,
-        end: null
-    },
-    {
-        name: names[2],
-        ground: 'GROUND-001',
-        start: Date.now() - 21600000,
-        check: Date.now() - 14400000,
-        end: Date.now() - 3600000
-    }
-];
-
-let data;
-
-try {
-    data = JSON.parse(localStorage.getItem(key)) || seed();
-} catch {
-    data = seed();
-}
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 const $ = id => document.getElementById(id);
 
-function save() {
-    localStorage.setItem(key, JSON.stringify(data));
-    render();
+let profile = null;
+let sessions = [];
+let grounds = [];
+let coaches = [];
+let assignments = [];
+let busy = false;
+let refreshing = false;
+let generation = 0;
+
+const tag = new URLSearchParams(
+    location.search
+).get('ground');
+
+function esc(value) {
+    return String(value ?? '').replace(
+        /[&<>"']/g,
+        c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[c]
+    );
 }
 
-const time = t => t
-    ? new Date(t).toLocaleTimeString('en-ZA', {
-        hour: '2-digit',
-        minute: '2-digit'
-    })
-    : '—';
+function time(value) {
+    if (!value) return '—';
 
-function status(r) {
+    return new Date(value).toLocaleTimeString(
+        'en-ZA',
+        {
+            timeZone: 'Africa/Johannesburg',
+            hour: '2-digit',
+            minute: '2-digit'
+        }
+    );
+}
 
-    if (!r) return 'Not clocked in';
+function day(value) {
+    return new Intl.DateTimeFormat(
+        'en-CA',
+        {
+            timeZone: 'Africa/Johannesburg',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }
+    ).format(new Date(value));
+}
 
-    if (r.end) return 'Completed';
+function hours(s) {
+    return Math.max(
+        0,
+        (
+            (s.clock_out
+                ? new Date(s.clock_out).getTime()
+                : Date.now())
+            - new Date(s.clock_in).getTime()
+        ) / 3600000
+    ).toFixed(2);
+}
 
-    if (Date.now() - (r.check || r.start) >= 7200000) {
+function status(s) {
+    if (!s) return 'Not clocked in';
+
+    if (s.clock_out) return 'Completed';
+
+    const last = new Date(
+        s.last_check_in || s.clock_in
+    ).getTime();
+
+    if (Date.now() - last >= 7200000) {
         return 'Check-in due';
     }
 
     return 'On duty';
 }
 
-function render() {
+function groundName(id) {
+    return grounds.find(g => g.id === id)?.name
+        || 'Unknown ground';
+}
 
-    const active = data.filter(r => !r.end).length;
+function coachName(id) {
+    return coaches.find(c => c.id === id)?.full_name
+        || 'Coach';
+}
 
-    const due = data.filter(
-        r => status(r) === 'Check-in due'
-    ).length;
+function notify(message) {
+    $('message').textContent = message;
+}
 
-    $('date').textContent =
-        new Date().toLocaleDateString('en-ZA', {
-            dateStyle: 'full'
-        });
+function show(section) {
+    for (const name of ['login', 'admin', 'coach']) {
+        $(name).hidden = name !== section;
+    }
+    $('logout').hidden = section === 'login';
+}
+
+async function query(request) {
+    const { data, error } = await request;
+
+    if (error) throw error;
+
+    return data;
+}
+
+$('loginForm').addEventListener(
+    'submit',
+    async event => {
+        event.preventDefault();
+
+        $('loginButton').disabled = true;
+        notify('Signing in...');
+
+        try {
+            const { error } =
+                await db.auth.signInWithPassword({
+                    email: $('email').value.trim(),
+                    password: $('password').value
+                });
+
+            if (error) throw error;
+
+            $('password').value = '';
+
+            await initialise();
+
+        } catch (error) {
+            notify(error.message);
+        } finally {
+            $('loginButton').disabled = false;
+        }
+    }
+);
+
+async function initialise() {
+    const current = ++generation;
+
+    try {
+        const { data, error } =
+            await db.auth.getUser();
+
+        if (current !== generation) return;
+
+        if (error || !data.user) {
+            show('login');
+            return;
+        }
+
+        const result = await query(
+            db.from('profiles')
+                .select('*')
+                .eq('id', data.user.id)
+                .single()
+        );
+
+        if (current !== generation) return;
+
+        if (!result.active) {
+            throw new Error('Account is inactive.');
+        }
+
+        profile = result;
+
+        show(profile.role === 'admin'
+            ? 'admin'
+            : 'coach');
+
+        notify('');
+
+        await refresh();
+
+    } catch (error) {
+        profile = null;
+        show('login');
+        notify(error.message);
+    }
+}
+
+async function logout() {
+    generation++;
+    profile = null;
+    sessions = [];
+    grounds = [];
+    coaches = [];
+    assignments = [];
+
+    $('rows').innerHTML = '';
+    $('history').innerHTML = '';
+    $('metrics').innerHTML = '';
+    $('taglinks').innerHTML = '';
+
+    const { error } = await db.auth.signOut();
+
+    show('login');
+    notify(error ? error.message : 'Signed out.');
+}
+
+async function refresh() {
+    if (!profile || refreshing) return;
+
+    refreshing = true;
+
+    const current = generation;
+
+    try {
+        const results = await Promise.all([
+            query(db.from('grounds')
+                .select('*')),
+            query(db.from('sessions')
+                .select('*')
+                .order('clock_in', {
+                    ascending: false
+                })),
+            query(db.from('profiles')
+                .select('*')),
+            query(db.from('assignments')
+                .select('*'))
+        ]);
+
+        if (current !== generation || !profile) {
+            return;
+        }
+
+        [grounds, sessions, coaches, assignments] =
+            results;
+
+        coaches = coaches.filter(
+            c => c.role === 'coach'
+        );
+
+        if (profile.role === 'admin') {
+            renderAdmin();
+        } else {
+            renderCoach();
+        }
+
+    } catch (error) {
+        if (current === generation) {
+            notify('Sync error: ' + error.message);
+            $('sync').textContent = 'Sync interrupted';
+        }
+    } finally {
+        refreshing = false;
+    }
+}
+
+function renderAdmin() {
+    $('adminName').textContent =
+        'Welcome, ' + profile.full_name;
+
+    const today = day(Date.now());
+
+    const todaySessions = sessions.filter(
+        s => day(s.clock_in) === today
+    );
+
+    const active = sessions.filter(
+        s => !s.clock_out
+    );
+
+    const due = active.filter(
+        s => status(s) === 'Check-in due'
+    );
+
+    const registered = coaches.filter(
+        c => c.active
+    );
+
+    const recorded = new Set(
+        todaySessions.filter(
+            s => registered.some(
+                c => c.id === s.coach_id
+            )
+        ).map(s => s.coach_id)
+    ).size;
 
     $('metrics').innerHTML = [
-        ['Registered coaches', names.length],
-        ['On duty', active],
-        ['Check-ins due', due],
-        ['Completed', data.filter(r => r.end).length]
-    ].map(([a, b]) => `
+        ['Registered coaches', registered.length],
+        ['On duty', active.length],
+        ['Check-ins due', due.length],
+        ['Active locations',
+            grounds.filter(g => g.active).length]
+    ].map(([label, value]) => `
         <div class="panel">
-            <small>${a}</small>
-            <div class="metric">${b}</div>
+            <small>${label}</small>
+            <div class="metric">${value}</div>
         </div>
     `).join('');
 
-    const recorded = new Set(
-        data.map(r => r.name)
-    ).size;
+    const percentage = registered.length
+        ? Math.round(
+            recorded / registered.length * 100
+        )
+        : 0;
 
-    $('coverage').style.width =
-        100 * recorded / names.length + '%';
+    $('coverage').style.width = percentage + '%';
 
     $('coverageText').textContent =
-        recorded + ' of ' + names.length +
-        ' coaches recorded';
+        percentage + '% — ' + recorded + ' of ' +
+        registered.length +
+        ' active coaches recorded today';
 
-    $('rows').innerHTML = names.map(n => {
+    $('rows').innerHTML = coaches.map(c => {
+        const s = sessions.find(
+            x => x.coach_id === c.id &&
+            !x.clock_out
+        ) || todaySessions.find(
+            x => x.coach_id === c.id
+        );
 
-        let r = data.filter(x => x.name === n).at(-1);
+        const state = status(s);
 
-        let currentStatus = status(r);
-
-        let pillClass =
-            currentStatus === 'On duty'
-                ? 'active'
-                : currentStatus === 'Check-in due'
-                ? 'due'
-                : '';
+        const style = state === 'On duty'
+            ? 'active'
+            : state === 'Check-in due'
+                ? 'due' : '';
 
         return `
             <tr>
-                <td>${n}</td>
-                <td>${r?.ground || '—'}</td>
-                <td>${time(r?.start)}</td>
-                <td>${time(r?.check)}</td>
-                <td>${time(r?.end)}</td>
+                <td>${esc(c.full_name)}</td>
+                <td>${s
+                    ? esc(groundName(s.ground_id))
+                    : '—'}</td>
+                <td>${time(s?.clock_in)}</td>
+                <td>${time(s?.last_check_in)}</td>
+                <td>${time(s?.clock_out)}</td>
+                <td>${s ? hours(s) : '—'}</td>
                 <td>
-                    <span class="pill ${pillClass}">
-                        ${currentStatus}
+                    <span class="pill ${style}">
+                        ${state}
                     </span>
                 </td>
             </tr>
         `;
+    }).join('') ||
+        '<tr><td colspan="7">No coaches registered.</td></tr>';
 
-    }).join('');
+    $('taglinks').innerHTML = grounds
+        .filter(g => g.active)
+        .map(g => {
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('ground', g.tag_code);
 
-    $('session').textContent = status(
-        data.filter(
-            r => r.name === $('person').value
-        ).at(-1)
-    );
+            return `
+                <p>
+                    <strong>${esc(g.name)}</strong><br>
+                    <a href="${esc(url.href)}"
+                        target="_blank"
+                        rel="noopener">
+                        ${esc(url.href)}
+                    </a>
+                </p>
+            `;
+        }).join('');
 
-    const activeSession = data.some(
-        r => r.name === $('person').value && !r.end
-    );
-
-    $('inbtn').disabled = activeSession;
-    $('checkbtn').disabled = !activeSession;
-    $('outbtn').disabled = !activeSession;
+    $('sync').textContent =
+        '● Connected · Last refreshed ' +
+        time(Date.now());
 }
 
-function view(v) {
+function renderCoach() {
+    $('coachName').textContent = profile.full_name;
 
-    $('navadmin').setAttribute(
-        'aria-pressed', v === 'admin'
+    const allowed = grounds.filter(g =>
+        g.active && assignments.some(a =>
+            a.coach_id === profile.id &&
+            a.ground_id === g.id &&
+            a.active
+        )
     );
 
-    $('navcoach').setAttribute(
-        'aria-pressed', v === 'coach'
+    const previous = $('ground').value;
+
+    const active = sessions.find(
+        s => s.coach_id === profile.id &&
+        !s.clock_out
     );
 
-    $('admin').hidden = v !== 'admin';
-    $('coach').hidden = v !== 'coach';
+    $('ground').innerHTML = allowed.map(g => `
+        <option value="${esc(g.tag_code)}">
+            ${esc(g.name)}
+        </option>
+    `).join('');
 
-    render();
-}
-
-function record(action) {
-
-    let n = $('person').value;
-    let g = $('ground').value;
-
-    let r = data.find(
-        x => x.name === n && !x.end
-    );
-
-    let msg = '';
-
-    if (action === 'in') {
-
-        if (r) {
-
-            msg = 'An active session already exists.';
-
-        } else {
-
-            data.push({
-                name: n,
-                ground: g,
-                start: Date.now(),
-                check: null,
-                end: null
-            });
-
-            msg = 'Clock-in recorded successfully.';
-        }
-
-    } else if (!r) {
-
-        msg = 'Clock in first.';
-
-    } else if (r.ground !== g) {
-
-        msg = 'Use the original checkpoint.';
-
-    } else if (action === 'check') {
-
-        r.check = Date.now();
-        msg = 'Check-in recorded successfully.';
-
+    if (tag) {
+        $('ground').value = tag;
+        $('ground').disabled = true;
     } else {
+        $('ground').disabled = false;
 
-        r.end = Date.now();
-        msg = 'Clock-out recorded successfully.';
+        if (active) {
+            $('ground').value = grounds.find(
+                g => g.id === active.ground_id
+            )?.tag_code || '';
+        } else if (
+            allowed.some(g => g.tag_code === previous)
+        ) {
+            $('ground').value = previous;
+        }
     }
 
-    save();
+    const valid = allowed.some(
+        g => g.tag_code === $('ground').value
+    );
 
-    $('message').textContent = msg;
+    $('sessionStatus').textContent = status(active);
+
+    $('sessionDetails').textContent = active
+        ? 'Started at ' + time(active.clock_in) +
+          ' · ' + hours(active) + ' elapsed hours'
+        : 'Ready to start your session.';
+
+    if (!valid) {
+        $('sessionDetails').textContent =
+            'No valid assigned checkpoint selected.';
+    }
+
+    $('inbtn').disabled = busy || !valid || !!active;
+    $('checkbtn').disabled = busy || !valid || !active;
+    $('outbtn').disabled = busy || !valid || !active;
+
+    $('history').innerHTML = sessions
+        .filter(s => s.coach_id === profile.id)
+        .slice(0, 10)
+        .map(s => `
+            <div class="statusbox">
+                <strong>
+                    ${esc(groundName(s.ground_id))}
+                </strong>
+                <p>${esc(day(s.clock_in))}</p>
+                <small>
+                    ${time(s.clock_in)} —
+                    ${time(s.clock_out)}
+                    · ${hours(s)} hours
+                </small>
+            </div>
+        `).join('') || 'No attendance recorded yet.';
 }
 
-function resetDemo() {
+$('ground').addEventListener(
+    'change',
+    () => {
+        const selected = $('ground').value;
 
-    if (confirm('Reset all demonstration records?')) {
-        data = seed();
-        save();
+        const valid = grounds.some(g =>
+            g.tag_code === selected &&
+            g.active &&
+            assignments.some(a =>
+                a.coach_id === profile?.id &&
+                a.ground_id === g.id &&
+                a.active
+            )
+        );
+
+        const active = sessions.some(
+            s => s.coach_id === profile?.id &&
+            !s.clock_out
+        );
+
+        $('inbtn').disabled = busy || !valid || active;
+        $('checkbtn').disabled = busy || !valid || !active;
+        $('outbtn').disabled = busy || !valid || !active;
     }
+);
+
+async function record(action) {
+    if (busy || profile?.role !== 'coach') return;
+
+    const checkpoint = $('ground').value;
+
+    if (!checkpoint) {
+        notify('Select a valid checkpoint.');
+        return;
+    }
+
+    busy = true;
+    renderCoach();
+    notify('Recording attendance...');
+
+    try {
+        const { data, error } = await db.rpc(
+            'record_attendance',
+            {
+                p_tag_code: checkpoint,
+                p_action: action
+            }
+        );
+
+        if (error) throw error;
+
+        notify(data.message);
+
+    } catch (error) {
+        notify(error.message);
+    } finally {
+        busy = false;
+        await refresh();
+
+        if (profile?.role === 'coach') {
+            renderCoach();
+        }
+    }
+}
+
+function csvCell(value) {
+    let text = String(value ?? '');
+
+    if (/^[=+\-@\t\r]/.test(text)) {
+        text = "'" + text;
+    }
+
+    return '"' + text.replace(/"/g, '""') + '"';
 }
 
 function exportCSV() {
+    if (profile?.role !== 'admin') return;
 
-    let csv =
-        'Coach,Ground,Clock in,Check in,Clock out\n'
-        + data.map(r => [
-            r.name,
-            r.ground,
-            ...[r.start, r.check, r.end].map(
-                t => t ? new Date(t).toISOString() : ''
-            )
-        ].join(',')).join('\n');
+    const records = [
+        [
+            'Coach', 'Ground', 'Clock in UTC',
+            'Check in UTC', 'Clock out UTC',
+            'Elapsed hours'
+        ],
+        ...sessions.map(s => [
+            coachName(s.coach_id),
+            groundName(s.ground_id),
+            s.clock_in,
+            s.last_check_in,
+            s.clock_out,
+            hours(s)
+        ])
+    ];
 
-    let a = document.createElement('a');
+    const csv = records.map(
+        row => row.map(csvCell).join(',')
+    ).join('\n');
 
-    a.href = URL.createObjectURL(
-        new Blob([csv], {type: 'text/csv'})
+    const url = URL.createObjectURL(
+        new Blob([csv], {
+            type: 'text/csv;charset=utf-8'
+        })
     );
 
-    a.download = 'isotag-attendance.csv';
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'isotag-attendance.csv';
+    link.click();
 
-    a.click();
-
-    URL.revokeObjectURL(a.href);
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
 }
 
-$('person').innerHTML = names.map(
-    n => `<option>${n}</option>`
-).join('');
+setInterval(() => {
+    $('clock').textContent = time(Date.now());
+}, 1000);
 
-$('person').value = names[3];
+setInterval(refresh, 5000);
 
-let params = new URLSearchParams(location.search);
+$('clock').textContent = time(Date.now());
 
-let g = params.get('ground');
-
-if (['GROUND-001', 'GROUND-002'].includes(g)) {
-
-    $('ground').value = g;
-    $('ground').disabled = true;
-
-    view('coach');
-}
-
-let url = new URL(location.href);
-
-url.search = '?ground=GROUND-001';
-
-$('taglink').href = url.href;
-$('taglink').textContent = url.href;
-
-window.addEventListener('storage', () => {
-
-    data = JSON.parse(
-        localStorage.getItem(key)
-    ) || seed();
-
-    render();
-});
-
-save();
-
-setInterval(render, 30000);
+initialise();
 
 </script>
 
